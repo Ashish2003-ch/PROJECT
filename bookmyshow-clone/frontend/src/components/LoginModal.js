@@ -1,10 +1,13 @@
 import { Modal, Button, Form, Alert, Nav, Spinner } from "react-bootstrap";
-import { useState } from "react";
-import axios from "axios";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import backendApi from "../utils/backendApi";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 const LoginModal = ({ show, handleClose }) => {
+  const navigate = useNavigate();
+
   const [tab, setTab] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -12,10 +15,23 @@ const LoginModal = ({ show, handleClose }) => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Reset when modal opens
+  useEffect(() => {
+    if (show) {
+      setEmail("");
+      setPassword("");
+      setName("");
+      setError("");
+      setTab("login");
+    }
+  }, [show]);
+
   const login = async () => {
     try {
       setLoading(true);
-      const res = await axios.post("http://localhost:5000/api/auth/login", {
+      setError("");
+
+      const res = await backendApi.post("/api/auth/login", {
         email,
         password,
       });
@@ -24,9 +40,11 @@ const LoginModal = ({ show, handleClose }) => {
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
       toast.success("Login successful");
+
       handleClose();
-      window.location.reload();
+      navigate("/");
     } catch (err) {
+      console.log(err.response?.data);
       setError(err.response?.data?.msg || "Login failed");
       toast.error("Login failed");
     } finally {
@@ -37,17 +55,26 @@ const LoginModal = ({ show, handleClose }) => {
   const register = async () => {
     try {
       setLoading(true);
-      await axios.post("http://localhost:5000/api/auth/register", {
+      setError("");
+
+      const res = await backendApi.post("/api/auth/register", {
         name,
         email,
         password,
       });
 
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
+
       toast.success("Registered successfully");
-      login();
+
+      handleClose();
+      navigate("/");
     } catch (err) {
+      console.log(err.response?.data);
       setError(err.response?.data?.msg || "Register failed");
       toast.error("Register failed");
+    } finally {
       setLoading(false);
     }
   };

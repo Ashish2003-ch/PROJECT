@@ -8,11 +8,14 @@ const MyNavbar = ({ setSearch }) => {
 
   const token = localStorage.getItem("token");
   const user = JSON.parse(localStorage.getItem("user"));
+  
+const logout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
 
-  const logout = () => {
-    localStorage.clear();
-    window.location.reload();
-  };
+  window.location.href = "/";
+};
+
 
   return (
     <>

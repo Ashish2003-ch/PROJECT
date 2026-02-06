@@ -8,6 +8,7 @@ import movieRoutes from "./src/routes/movieRoutes.js";
 import bookingRoutes from "./src/routes/bookingRoutes.js";
 
 dotenv.config();
+console.log("JWT SECRET =", process.env.JWT_SECRET);
 connectDB();
 
 const app = express();

@@ -7,8 +7,12 @@ export const register = async (req, res) => {
     const { name, email, password } = req.body;
 
     const exists = await User.findOne({ email });
-    if (exists)
-      return res.status(400).json({ msg: "User already exists" });
+
+    if (exists) {
+      return res.status(400).json({
+        msg: "User already exists. Please login.",
+      });
+    }
 
     const hash = await bcrypt.hash(password, 10);
 
@@ -18,8 +22,15 @@ export const register = async (req, res) => {
       password: hash,
     });
 
+    // ✅ token generate on register also
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
     res.json({
-      msg: "Registered successfully",
+      token,
       user: {
         id: user._id,
         name: user.name,
@@ -27,6 +38,7 @@ export const register = async (req, res) => {
       },
     });
   } catch (err) {
+    console.log(err);
     res.status(500).json({ msg: "Server error" });
   }
 };
@@ -36,10 +48,12 @@ export const login = async (req, res) => {
     const { email, password } = req.body;
 
     const user = await User.findOne({ email });
+
     if (!user)
       return res.status(400).json({ msg: "Invalid email or password" });
 
     const match = await bcrypt.compare(password, user.password);
+
     if (!match)
       return res.status(400).json({ msg: "Invalid email or password" });
 
