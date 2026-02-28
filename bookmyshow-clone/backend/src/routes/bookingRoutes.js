@@ -1,9 +1,15 @@
 import express from "express";
-import { createBooking, getBookings } from "../controllers/bookingController.js";
+import {
+  createBooking,
+  getMyBookings,
+  cancelBooking
+} from "../controllers/bookingController.js";
+import protect from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-router.post("/", createBooking);
-router.get("/", getBookings);
+router.post("/", protect, createBooking);
+router.get("/my-bookings", protect, getMyBookings);
+router.put("/cancel/:id", protect, cancelBooking);
 
 export default router;

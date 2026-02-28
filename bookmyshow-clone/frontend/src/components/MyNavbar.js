@@ -1,61 +1,116 @@
-import { Navbar, Container, Form, Button } from "react-bootstrap";
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { Navbar, Container, Nav, Button, FormControl, Form } from "react-bootstrap";
+import { Link, useNavigate } from "react-router-dom";
 import LoginModal from "./LoginModal";
 
 const MyNavbar = ({ setSearch }) => {
-  const [value, setValue] = useState("");
-  const [show, setShow] = useState(false);
+  const navigate = useNavigate();
+  const [showModal, setShowModal] = useState(false);
+  const [user, setUser] = useState(null);
 
-  const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user"));
-  
-const logout = () => {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
+  // 🔹 Load user from localStorage on mount
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) setUser(JSON.parse(storedUser));
+  }, []);
 
-  window.location.href = "/";
-};
+  // 🔹 Called from LoginModal after login/register
+  const handleLogin = () => {
+    const storedUser = localStorage.getItem("user");
+    setUser(storedUser ? JSON.parse(storedUser) : null);
+  };
 
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    setUser(null);
+    navigate("/");
+  };
+
+  const handleShowModal = () => setShowModal(true);
+  const handleCloseModal = () => setShowModal(false);
 
   return (
     <>
-      <Navbar bg="dark" variant="dark" fixed="top" className="py-3 shadow">
+      <Navbar bg="dark" variant="dark" expand="lg" className="py-3 shadow-sm">
         <Container>
-          <Navbar.Brand className="fw-bold text-danger fs-4">
+          {/* Brand Name */}
+          <Navbar.Brand
+            as={Link}
+            to="/"
+            style={{ fontWeight: "bold", fontSize: "1.7rem", color: "#ff3d3d" }}
+          >
             BookMyShow
           </Navbar.Brand>
 
-          <Form className="d-flex w-50">
-            <Form.Control
+          {/* Search Bar */}
+          <Form className="d-flex ms-auto me-3" style={{ maxWidth: "300px" }}>
+            <FormControl
+              type="search"
               placeholder="Search movies..."
-              value={value}
-              onChange={(e) => setSearch(e.target.value)}
+              className="me-2"
+              onChange={(e) => {
+                setSearch(e.target.value);
+                navigate("/");
+              }}
             />
           </Form>
 
-          {token ? (
-            <>
-              <span
-                className="text-light me-3"
-                style={{ cursor: "pointer" }}
-                onClick={() => (window.location.href = "/profile")}
+          {/* User Section */}
+          <Nav className="align-items-center">
+            {!user && (
+              <Button
+                variant="danger"
+                onClick={handleShowModal}
+                className="me-2"
+                style={{ borderRadius: "25px", fontWeight: "500", padding: "6px 18px" }}
               >
-                Hi, {user?.name}
-              </span>
-
-              <Button variant="outline-light" onClick={logout}>
-                Logout
+                Sign Up / Login
               </Button>
-            </>
-          ) : (
-            <Button variant="danger" onClick={() => setShow(true)}>
-              Sign In
-            </Button>
-          )}
+            )}
+
+            {user && (
+              <div className="d-flex align-items-center gap-2">
+                {/* Username Pill */}
+                <span
+                  className="text-light"
+                  style={{
+                    fontWeight: "500",
+                    fontSize: "1rem",
+                    padding: "6px 16px",
+                    borderRadius: "25px",
+                    backgroundColor: "#2a2a2a",
+                    border: "1px solid #444",
+                  }}
+                >
+                  {user.name}
+                </span>
+
+                {/* Logout */}
+                <Button
+                  variant="outline-light"
+                  onClick={handleLogout}
+                  style={{ borderRadius: "25px", fontWeight: "500", padding: "6px 16px" }}
+                >
+                  Logout
+                </Button>
+
+                {/* My Bookings */}
+                <Button
+                  variant="danger"
+                  onClick={() => navigate("/my-bookings")}
+                  style={{ borderRadius: "25px", fontWeight: "500", padding: "6px 16px" }}
+                >
+                  My Bookings
+                </Button>
+              </div>
+            )}
+          </Nav>
         </Container>
       </Navbar>
 
-      <LoginModal show={show} handleClose={() => setShow(false)} />
+      {/* 🔹 Pass handleLogin to LoginModal */}
+      <LoginModal show={showModal} handleClose={handleCloseModal} onLogin={handleLogin} />
     </>
   );
 };

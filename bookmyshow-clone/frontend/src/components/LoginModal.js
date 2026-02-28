@@ -5,7 +5,7 @@ import backendApi from "../utils/backendApi";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-const LoginModal = ({ show, handleClose }) => {
+const LoginModal = ({ show, handleClose, onLogin }) => { // 🔹 onLogin added
   const navigate = useNavigate();
 
   const [tab, setTab] = useState("login");
@@ -31,16 +31,14 @@ const LoginModal = ({ show, handleClose }) => {
       setLoading(true);
       setError("");
 
-      const res = await backendApi.post("/api/auth/login", {
-        email,
-        password,
-      });
+      const res = await backendApi.post("/api/auth/login", { email, password });
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      toast.success("Login successful");
+      if (onLogin) onLogin(); // 🔹 Notify parent navbar
 
+      toast.success("Login successful");
       handleClose();
       navigate("/");
     } catch (err) {
@@ -57,17 +55,14 @@ const LoginModal = ({ show, handleClose }) => {
       setLoading(true);
       setError("");
 
-      const res = await backendApi.post("/api/auth/register", {
-        name,
-        email,
-        password,
-      });
+      const res = await backendApi.post("/api/auth/register", { name, email, password });
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      toast.success("Registered successfully");
+      if (onLogin) onLogin(); // 🔹 Notify parent navbar
 
+      toast.success("Registered successfully");
       handleClose();
       navigate("/");
     } catch (err) {

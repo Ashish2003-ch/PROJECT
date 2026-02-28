@@ -8,32 +8,33 @@ import BookingSummary from "../pages/BookingSummary";
 import Payment from "../pages/Payment";
 import Success from "../pages/Success";
 import PrivateRoute from "../components/PrivateRoute";
+import Bookings from "../pages/Bookings";
 
 const AppRoutes = ({ search }) => {
   return (
     <Routes>
+      {/* Public pages */}
       <Route path="/" element={<Home search={search} />} />
-
       <Route path="/movie/:id" element={<MovieDetails />} />
+      <Route path="/theatres/:id" element={<TheatreSelection />} />
+      <Route path="/seats/:id" element={<SeatSelection />} />
+
+
+
+
+
+
 
       <Route
-        path="/theatres/:id"
-        element={
-          <PrivateRoute>
-            <TheatreSelection />
-          </PrivateRoute>
-        }
-      />
+  path="/my-bookings"
+  element={
+    <PrivateRoute>
+      <Bookings />
+    </PrivateRoute>
+  }
+/>
 
-      <Route
-        path="/seats/:id"
-        element={
-          <PrivateRoute>
-            <SeatSelection />
-          </PrivateRoute>
-        }
-      />
-
+      {/* BookingSummary is now private */}
       <Route
         path="/summary"
         element={
@@ -43,6 +44,7 @@ const AppRoutes = ({ search }) => {
         }
       />
 
+      {/* Payment page remains private */}
       <Route
         path="/payment"
         element={
@@ -52,6 +54,7 @@ const AppRoutes = ({ search }) => {
         }
       />
 
+      {/* Success page */}
       <Route
         path="/success"
         element={
@@ -60,6 +63,9 @@ const AppRoutes = ({ search }) => {
           </PrivateRoute>
         }
       />
+
+      {/* Fallback */}
+      <Route path="*" element={<Home search={search} />} />
     </Routes>
   );
 };
